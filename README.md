@@ -21,14 +21,17 @@ agent/
 ├── api.py               # FastAPI backend
 └── system_prompt.txt    # Agent instructions
 
-requirements.txt         # Minimal dependencies (~100-200 MB)
+web_ui.py                # Streamlit chat interface
+images/                  # Logo and assets
+requirements.txt         # Dependencies (~200-300 MB with Streamlit)
 ```
 
 ## 📦 Tech Stack
 
 - **AI**: Pydantic AI + Google Gemini 2.0 Flash
 - **Database**: Neon PostgreSQL (external)
-- **API**: FastAPI + Uvicorn
+- **Web UI**: Streamlit
+- **API**: FastAPI + Uvicorn (optional)
 - **Language**: Python 3.12+
 
 ## 🚀 Deployment to PythonAnywhere
@@ -67,60 +70,61 @@ DATABASE_URL=your_neon_postgresql_connection_string
 - Get your Gemini API key from [Google AI Studio](https://makersuite.google.com/app/apikey)
 - Your Neon PostgreSQL URL should be in the format: `postgresql://user:password@host/database`
 
-### Step 4: Set Up WSGI Configuration
+### Step 4: Run Streamlit App
 
+**Option A: Run locally for testing**
+```bash
+streamlit run web_ui.py
+```
+
+**Option B: Deploy on PythonAnywhere**
+
+PythonAnywhere doesn't directly support Streamlit in the free tier. You have two options:
+
+**1. Use Streamlit Cloud (Recommended for Streamlit UI)**
+- Go to [share.streamlit.io](https://share.streamlit.io)
+- Connect your GitHub repository
+- Deploy `web_ui.py` directly
+- Free and optimized for Streamlit
+
+**2. Use PythonAnywhere with FastAPI (No visual UI)**
 On PythonAnywhere Web tab:
 1. Create a new web app (Python 3.12)
-2. Edit WSGI configuration file (`/var/www/yourusername_pythonanywhere_com_wsgi.py`):
+2. Edit WSGI configuration file:
 
 ```python
 import sys
 import os
 
-# Add your project directory to the sys.path
 project_home = '/home/yourusername/KD_project_pythonanywhere_version'
 if project_home not in sys.path:
     sys.path.insert(0, project_home)
 
-# Load environment variables
 from dotenv import load_dotenv
 load_dotenv(os.path.join(project_home, '.env'))
 
-# Import FastAPI app
 from agent.api import app as application
 ```
 
 3. Set virtual environment path: `/home/yourusername/KD_project_pythonanywhere_version/venv`
+4. Click "Reload"
 
-### Step 5: Reload and Test
+### Step 5: Access Your App
 
-1. Click "Reload" on the Web tab
-2. Visit your app URL: `https://yourusername.pythonanywhere.com`
-
-## 🔧 Available Endpoints
-
-### API Endpoints
-
-**POST** `/chat`
-```json
-{
-  "message": "Δώσε μου τα άρθρα της 22/10/2025"
-}
-```
-
-Response:
-```json
-{
-  "response": "formatted articles..."
-}
-```
-
-**GET** `/health`
-- Health check endpoint
+**Streamlit Cloud**: `https://your-app-name.streamlit.app`
+**PythonAnywhere API**: `https://yourusername.pythonanywhere.com`
 
 ## 💡 Usage Examples
 
-### Via API
+### Via Streamlit Web UI (Recommended)
+
+Simply visit your app URL and use the chat interface:
+- Type in Greek: "Δώσε μου τα σημερινά άρθρα"
+- Type in English: "Give me today's articles"
+- Visual chat interface with processing steps
+- Party-branded design with logo
+
+### Via API (Optional)
 
 ```bash
 # Get today's articles
@@ -168,17 +172,17 @@ Your PostgreSQL database must have an `articles` table with:
 
 ## 📝 What's Removed from Full Version
 
-To keep the deployment lightweight (~100-200 MB):
+To keep the deployment lightweight (~200-300 MB):
 - ❌ Web scrapers (snippets_scraper.py, full_article_scraper.py)
 - ❌ Article parsers (merge_articles.py, update_embeddings.py)
 - ❌ Semantic search tool (requires sentence-transformers ~12GB)
-- ❌ Streamlit web UI
 - ❌ CLI scraping commands
 
 **What's kept:**
 - ✅ AI agent with date/time search
 - ✅ Article details retrieval
-- ✅ FastAPI backend
+- ✅ Streamlit web UI
+- ✅ FastAPI backend (optional)
 - ✅ PostgreSQL integration
 
 ## 🐛 Troubleshooting
@@ -198,8 +202,13 @@ Make sure virtual environment path is correctly set in WSGI config.
 ## 📦 Size Comparison
 
 - **Full KD-PROJECT**: ~20 GB (with ML models)
-- **PythonAnywhere Version**: ~100-200 MB
-- **Reduction**: 99% smaller!
+- **PythonAnywhere Version**: ~200-300 MB (with Streamlit UI)
+- **Reduction**: 98.5% smaller!
+
+## 🌐 Deployment Recommendations
+
+**For Streamlit UI** → Use **Streamlit Cloud** (free, optimized, easy)
+**For API only** → Use **PythonAnywhere** (free tier works great)
 
 ## 🔗 Related Repositories
 

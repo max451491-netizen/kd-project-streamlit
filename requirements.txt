@@ -1,4 +1,4 @@
-# Minimal dependencies for PythonAnywhere deployment
+# Dependencies for PythonAnywhere deployment with Streamlit UI
 # AI Framework
 pydantic-ai>=0.0.14
 google-generativeai>=0.8.3
@@ -8,6 +8,10 @@ psycopg2-binary>=2.9.9
 
 # Environment
 python-dotenv>=1.0.0
+
+# Web UI
+streamlit>=1.28.0
+nest-asyncio>=1.5.8
 
 # API (optional - for FastAPI interface)
 fastapi>=0.115.0
