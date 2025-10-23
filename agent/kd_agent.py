@@ -38,12 +38,23 @@ def load_system_prompt():
     )
 
 # LLM Configuration and Agent Initialization with system prompt
-kd_agent = Agent("gemini-2.0-flash",
-              system_prompt=load_system_prompt(),
-              tools=[
-                  get_articles_by_date_and_time,
-                  get_article_details
-              ])
+def create_agent():
+    """Create and return a new agent instance"""
+    return Agent("gemini-2.0-flash",
+                 system_prompt=load_system_prompt(),
+                 tools=[
+                     get_articles_by_date_and_time,
+                     get_article_details
+                 ])
+
+# Create agent instance (will be recreated if API key changes)
+kd_agent = None
+try:
+    kd_agent = create_agent()
+except Exception:
+    # Agent creation will fail if API key is not set yet
+    # This is expected on Streamlit Cloud before user enters key
+    pass
 
 async def main():
     """Main function to run the agent"""

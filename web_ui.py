@@ -10,8 +10,8 @@ from collections.abc import AsyncIterable
 # Add parent directory to path so we can import agent
 sys.path.append(str(Path(__file__).parent))
 
-# Import the AI agent
-from agent.kd_agent import kd_agent
+# Import the AI agent creator function
+from agent.kd_agent import create_agent
 from dotenv import load_dotenv
 import nest_asyncio
 nest_asyncio.apply()
@@ -37,6 +37,7 @@ except ImportError:
 
 # Load environment variables
 load_dotenv()
+import os
 
 # Page configuration
 st.set_page_config(
@@ -44,6 +45,29 @@ st.set_page_config(
     page_icon="💬",
     layout="wide"
 )
+
+# API Key input in sidebar
+with st.sidebar:
+    st.header("⚙️ Configuration")
+
+    # Get API key from user input or environment
+    api_key_input = st.text_input(
+        "Gemini API Key",
+        type="password",
+        help="Enter your Google Gemini API key. Get one at https://makersuite.google.com/app/apikey",
+        value=os.getenv("GEMINI_API_KEY", "")
+    )
+
+    if api_key_input:
+        os.environ["GEMINI_API_KEY"] = api_key_input
+        st.success("✅ API Key configured!")
+    else:
+        st.warning("⚠️ Please enter your Gemini API key to use the assistant.")
+
+    st.markdown("---")
+    st.markdown("### About")
+    st.markdown("AI-powered assistant for Kinima Dimokratias articles.")
+    st.markdown("[Get API Key](https://makersuite.google.com/app/apikey)")
 
 # Function to convert image to base64
 @st.cache_data
@@ -207,6 +231,11 @@ for message in st.session_state.messages:
 
 # Chat input
 if prompt := st.chat_input("Ask about articles..."):
+    # Check if API key is provided
+    if not api_key_input:
+        st.error("⚠️ Please enter your Gemini API key in the sidebar to use the assistant.")
+        st.stop()
+
     # Add user message to history
     st.session_state.messages.append({"role": "user", "content": prompt})
 
@@ -341,6 +370,9 @@ if prompt := st.chat_input("Ask about articles..."):
                     print(f"OTHER_EVENT: {type(event).__name__} - {event}")
 
         with st.spinner("⏳ Generating response... (Check tool execution events above!)"):
+            # Create agent with current API key
+            kd_agent = create_agent()
+
             # Get complete response without streaming text
             async def get_complete_response():
                 try:
@@ -360,7 +392,7 @@ if prompt := st.chat_input("Ask about articles..."):
                     )
                     response_text = result.output if hasattr(result, 'output') else str(result)
                     return response_text
-            
+
             # Get the response
             response = asyncio.run(get_complete_response())
 
