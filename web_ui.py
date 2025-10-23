@@ -10,8 +10,8 @@ from collections.abc import AsyncIterable
 # Add parent directory to path so we can import agent
 sys.path.append(str(Path(__file__).parent))
 
-# Instrumented agent (with Logfire)
-from agent.kd_agent_instrumented import kd_agent_instrumented as kd_agent
+# Import the AI agent
+from agent.kd_agent import kd_agent
 from dotenv import load_dotenv
 import nest_asyncio
 nest_asyncio.apply()
@@ -38,9 +38,9 @@ except ImportError:
 # Load environment variables
 load_dotenv()
 
-# Page configuration - Updated title to indicate instrumentation
+# Page configuration
 st.set_page_config(
-    page_title="KD Articles Chat Assistant (Instrumented with Logfire)",
+    page_title="KD Articles Chat Assistant",
     page_icon="💬",
     layout="wide"
 )
