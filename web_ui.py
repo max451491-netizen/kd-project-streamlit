@@ -51,7 +51,7 @@ def get_base64_image(image_path):
     try:
         with open(image_path, "rb") as img_file:
             return base64.b64encode(img_file.read()).decode()
-    except:
+    except Exception:
         return None
 
 # Get base64 of logo
@@ -189,7 +189,7 @@ def display_processing_steps(steps_list):
                     if content.startswith('[') and 'kinimadimokratias.gr' in content:
                         count = content.count('kinimadimokratias.gr')
                         result_text = f"✅ Tool completed → Found {count} articles"
-                except:
+                except Exception:
                     pass
 
                 st.markdown(result_text)
@@ -275,7 +275,7 @@ if prompt := st.chat_input("Ask about articles..."):
                                 if content.startswith('[') and 'kinimadimokratias.gr' in content:
                                     count = content.count('kinimadimokratias.gr')
                                     result_text = f"✅ Tool succeeded → Found {count} articles"
-                            except:
+                            except Exception:
                                 pass
                             st.markdown(result_text)
                             st.markdown("")
@@ -375,7 +375,7 @@ if prompt := st.chat_input("Ask about articles..."):
                     if isinstance(articles_list, list):
                         response = "\n\n".join(articles_list)
                         text_placeholder.markdown(response)
-                except:
+                except Exception:
                     pass
             
             # Save events to history and reset current events

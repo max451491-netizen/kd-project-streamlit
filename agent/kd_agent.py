@@ -1,9 +1,10 @@
 import asyncio
 import sys
 import os
+from pathlib import Path
+from datetime import datetime, timedelta
 from pydantic_ai import Agent
 from dotenv import load_dotenv
-from agent.system_prompt import get_system_prompt
 from agent.tools import (
     get_articles_by_date_and_time,
     get_article_details
@@ -15,9 +16,30 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # Load environment variables
 load_dotenv()
 
+# Load system prompt and format with dynamic dates
+def load_system_prompt():
+    """Load system prompt from txt file and fill in dynamic dates"""
+    today = datetime.now()
+    yesterday = today - timedelta(days=1)
+    day_before_yesterday = today - timedelta(days=2)
+
+    today_str = today.strftime("%d/%m/%Y")
+    yesterday_str = yesterday.strftime("%d/%m/%Y")
+    day_before_yesterday_str = day_before_yesterday.strftime("%d/%m/%Y")
+
+    prompt_path = Path(__file__).parent / "system_prompt.txt"
+    with open(prompt_path, 'r', encoding='utf-8') as f:
+        template = f.read()
+
+    return template.format(
+        today_str=today_str,
+        yesterday_str=yesterday_str,
+        day_before_yesterday_str=day_before_yesterday_str
+    )
+
 # LLM Configuration and Agent Initialization with system prompt
 kd_agent = Agent("gemini-2.0-flash",
-              system_prompt=get_system_prompt(),
+              system_prompt=load_system_prompt(),
               tools=[
                   get_articles_by_date_and_time,
                   get_article_details

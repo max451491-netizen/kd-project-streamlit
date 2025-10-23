@@ -96,18 +96,6 @@ def get_article_details(identifier: str, detail_type: str = "all") -> str:
     articles_db = ArticleDatabase.load()
     articles = [article.__dict__ for article in articles_db.articles]  # Convert to dict format
     
-    # Parse identifier
-    # Check if identifier is numeric (article ID)
-    try:
-        article_id = int(identifier)
-        search_type = "article_id"
-    except ValueError:
-        # Not numeric, could be title or URL
-        if identifier.startswith('http') or 'kinimadimokratias.gr' in identifier:
-            search_type = "url"
-        else:
-            search_type = "title"
-    
     # Find the article
     found_article = ArticleProcessingKit.find_article(articles, identifier)
     
